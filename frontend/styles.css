@@ -1,0 +1,355 @@
+/* ---------- Colors ---------- */
+:root {
+  color-scheme: light;
+  --editor: #ffffff;
+  --panel: #f6f6f7;
+  --hover: #e9e9ec;
+  --text: #25262b;
+  --muted: #696b75;
+  --border: #e2e2e6;
+  --accent: #7455d9;
+  --danger: #c92a2a;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --editor: #1e1e1e;
+  --panel: #262626;
+  --hover: #353535;
+  --text: #dcdcdc;
+  --muted: #9a9a9a;
+  --border: #363636;
+  --accent: #8b6cef;
+  --danger: #ff7b7b;
+}
+
+/* ---------- Basics ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  font-size: 14px;
+  background: var(--editor);
+  color: var(--text);
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* ---------- Layout: icon bar, sidebar, editor ---------- */
+.app {
+  display: grid;
+  grid-template-columns: 48px 260px 1fr;
+  height: 100vh;
+}
+
+.ribbon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+}
+
+.icon-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.icon-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Account badge and log out button, pushed to the bottom */
+.ribbon-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-bottom: 10px;
+}
+
+.user-badge {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Dark mode shows the sun, light mode shows the moon */
+[data-theme="dark"] .moon,
+[data-theme="light"] .sun {
+  display: none;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 8px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
+.sidebar h1 {
+  padding: 0 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sidebar input {
+  width: 100%;
+  padding: 6px 10px;
+  background: var(--editor);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.note-list {
+  overflow-y: auto;
+}
+
+.folder summary {
+  padding: 5px 8px;
+  border-radius: 4px;
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.folder-notes {
+  margin-left: 13px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+
+.note-item {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  overflow: hidden;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.folder summary:hover,
+.note-item:hover,
+.note-item.active {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.empty {
+  padding: 5px 8px;
+  color: var(--muted);
+}
+
+/* ---------- Editor ---------- */
+.editor {
+  min-width: 0;
+  min-height: 0;
+}
+
+#note-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb {
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pin-label {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pin-label input {
+  accent-color: var(--accent);
+}
+
+.button {
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+}
+
+.button.primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.button.danger {
+  color: var(--danger);
+}
+
+.button:hover {
+  filter: brightness(1.12);
+  border-color: var(--border);
+}
+
+/* The writing area is a centered column with no boxes */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 760px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 36px 32px 0;
+}
+
+.page input,
+.page textarea {
+  border: none;
+  background: none;
+}
+
+.page input:focus,
+.page textarea:focus {
+  outline: none;
+}
+
+.title-input {
+  width: 100%;
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+}
+
+.property {
+  display: flex;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.property label {
+  width: 60px;
+  color: var(--muted);
+}
+
+.property input {
+  flex: 1;
+}
+
+.property input:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.page textarea {
+  flex: 1;
+  resize: none;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+}
+
+.statusbar .error {
+  color: var(--danger);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 700px) {
+  .app {
+    grid-template-columns: 48px 1fr;
+    height: auto;
+  }
+
+  .sidebar {
+    border-right: none;
+  }
+
+  .note-list {
+    max-height: 220px;
+  }
+
+  .editor {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border);
+  }
+
+  .page {
+    padding: 20px 16px 0;
+  }
+
+  .page textarea {
+    min-height: 320px;
+  }
+}

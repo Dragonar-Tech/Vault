@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vault</title>
+  <link rel="stylesheet" href="/fonts/ibm-plex-sans/400.css">
+  <link rel="stylesheet" href="/fonts/ibm-plex-sans/500.css">
+  <link rel="stylesheet" href="/fonts/ibm-plex-sans/600.css">
+  <link rel="stylesheet" href="/fonts/ibm-plex-sans/700.css">
+  <link rel="stylesheet" href="/fonts/ibm-plex-mono/400.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- Narrow icon bar on the far left -->
+    <nav class="ribbon" aria-label="Main actions">
+      <button id="new-button" class="icon-button" type="button" title="New note" aria-label="New note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button id="theme-button" class="icon-button" type="button">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>
+        </svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z"/></svg>
+      </button>
+
+      <div class="ribbon-bottom">
+        <span id="user-badge" class="user-badge"></span>
+        <button id="logout-button" class="icon-button" type="button" title="Log out" aria-label="Log out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Search and folder tree -->
+    <aside class="sidebar">
+      <h1>Vault</h1>
+      <input id="search-input" type="search" placeholder="Search..." aria-label="Search notes">
+      <div id="note-list" class="note-list"></div>
+    </aside>
+
+    <!-- Editor -->
+    <main class="editor">
+      <form id="note-form">
+        <header class="topbar">
+          <span id="breadcrumb" class="breadcrumb"></span>
+          <label class="pin-label">
+            <input id="pinned-input" type="checkbox"> Pin
+          </label>
+          <button id="delete-button" class="button danger" type="button" hidden>Delete</button>
+          <button class="button primary" type="submit">Save</button>
+        </header>
+
+        <div class="page">
+          <input id="title-input" class="title-input" type="text" placeholder="Untitled"
+                 aria-label="Title" maxlength="120" required autocomplete="off">
+
+          <div class="property">
+            <label for="category-input">Folder</label>
+            <input id="category-input" type="text" placeholder="None" maxlength="40"
+                   list="category-options" autocomplete="off">
+            <datalist id="category-options"></datalist>
+          </div>
+
+          <textarea id="content-input" placeholder="Start writing..." aria-label="Note content"></textarea>
+        </div>
+
+        <footer class="statusbar">
+          <span id="status" role="status"></span>
+          <span id="counts"></span>
+        </footer>
+      </form>
+    </main>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
