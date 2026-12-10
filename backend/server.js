@@ -5,7 +5,7 @@ const config = require("./config");
 const authRouter = require("./routes/auth");
 const notesRouter = require("./routes/notes");
 const { getUser, requireLogin } = require("./middleware/auth");
-
+const { initDb } = require("./db");
 const app = express();
 const frontend = path.join(__dirname, "..", "frontend");
 
@@ -36,9 +36,16 @@ app.use((error, req, res, next) => {
   res.status(status).json({ error: message });
 });
 
-// "127.0.0.1" keeps the server private to this computer.
-app.listen(config.port, "127.0.0.1", (error) => {
-  if (error) throw error;
-  console.log(`Vault is running at ${config.baseUrl}`);
-  if (!config.googleClientId) console.log("Google login is not set up yet. See README.md.");
-});
+// Set up the database first, then start the server.
+initDb()
+  .then(() => {
+    app.listen(config.port, "127.0.0.1", (error) => {
+      if (error) throw error;
+      console.log(`Vault is running at ${config.baseUrl}`);
+      if (!config.googleClientId) console.log("Google login is not set up yet. See README.md.");
+    });
+  })
+  .catch((error) => {
+    console.error("Could not connect to the database:", error.message);
+    process.exit(1);
+  });
