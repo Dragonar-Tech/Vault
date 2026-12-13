@@ -20,6 +20,8 @@ async function initDb() {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER,
         title TEXT NOT NULL,
+        tags TEXT NOT NULL DEFAULT '',
+        deleted_at TEXT,
         content TEXT NOT NULL DEFAULT '',
         category TEXT NOT NULL DEFAULT '',
         pinned INTEGER NOT NULL DEFAULT 0,

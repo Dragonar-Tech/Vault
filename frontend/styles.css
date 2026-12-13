@@ -299,9 +299,6 @@ summary:focus-visible {
   flex: 1;
 }
 
-.property input:focus-visible {
-  outline: 1px solid var(--accent);
-}
 
 .page textarea {
   flex: 1;

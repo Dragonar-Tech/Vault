@@ -10,14 +10,18 @@
   <link rel="stylesheet" href="/fonts/ibm-plex-sans/700.css">
   <link rel="stylesheet" href="/fonts/ibm-plex-mono/400.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="extras.css">
   <script src="theme.js"></script>
 </head>
 <body>
   <div class="app">
     <!-- Narrow icon bar on the far left -->
     <nav class="ribbon" aria-label="Main actions">
-      <button id="new-button" class="icon-button" type="button" title="New note" aria-label="New note">
+      <button id="new-button" class="icon-button" type="button" title="New note (Alt+N)" aria-label="New note">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button id="trash-button" class="icon-button" type="button" title="Trash" aria-label="Trash">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
       </button>
       <button id="theme-button" class="icon-button" type="button">
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
@@ -38,7 +42,14 @@
     <!-- Search and folder tree -->
     <aside class="sidebar">
       <h1>Vault</h1>
-      <input id="search-input" type="search" placeholder="Search..." aria-label="Search notes">
+      <input id="search-input" type="search" placeholder="Search... (Ctrl+K)" aria-label="Search notes">
+      <select id="sort-select" class="sort-select" aria-label="Sort notes">
+        <option value="edited">Recently edited</option>
+        <option value="newest">Newest created</option>
+        <option value="oldest">Oldest created</option>
+        <option value="title">Title A-Z</option>
+      </select>
+      <div id="tag-filter" class="tag-filter"></div>
       <div id="note-list" class="note-list"></div>
     </aside>
 
@@ -47,11 +58,15 @@
       <form id="note-form">
         <header class="topbar">
           <span id="breadcrumb" class="breadcrumb"></span>
-          <label class="pin-label">
+          <label id="pin-label" class="pin-label">
             <input id="pinned-input" type="checkbox"> Pin
           </label>
+          <button id="preview-button" class="button" type="button" title="Toggle preview (Alt+P)">Preview</button>
+          <button id="export-button" class="button" type="button" title="Download as a .md file">Export</button>
+          <button id="restore-button" class="button" type="button" hidden>Restore</button>
+          <button id="purge-button" class="button danger" type="button" hidden>Delete forever</button>
           <button id="delete-button" class="button danger" type="button" hidden>Delete</button>
-          <button class="button primary" type="submit">Save</button>
+          <button id="save-button" class="button primary" type="submit">Save</button>
         </header>
 
         <div class="page">
@@ -65,7 +80,14 @@
             <datalist id="category-options"></datalist>
           </div>
 
-          <textarea id="content-input" placeholder="Start writing..." aria-label="Note content"></textarea>
+          <div class="property">
+            <label for="tags-input">Tags</label>
+            <input id="tags-input" type="text" placeholder="study, ideas" maxlength="120" autocomplete="off">
+          </div>
+
+          <textarea id="content-input" placeholder="Start writing... (Markdown and [[links]] supported)" aria-label="Note content"></textarea>
+          <div id="preview" class="preview" hidden></div>
+          <div id="backlinks" class="backlinks" hidden></div>
         </div>
 
         <footer class="statusbar">
@@ -76,6 +98,8 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <script src="api.js"></script>
   <script src="app.js"></script>
 </body>

@@ -26,8 +26,9 @@ const api = {
   logout() {
     return request("/auth/logout", { method: "POST" });
   },
-  getNotes(search) {
+  getNotes(search, trash = false) {
     const query = new URLSearchParams({ search });
+    if (trash) query.set("trash", "1");
     return request(`/api/notes?${query}`);
   },
   getCategories() {
@@ -39,7 +40,15 @@ const api = {
   updateNote(id, note) {
     return request(`/api/notes/${id}`, { method: "PUT", body: JSON.stringify(note) });
   },
+  // Moves the note to the trash
   deleteNote(id) {
     return request(`/api/notes/${id}`, { method: "DELETE" });
+  },
+  restoreNote(id) {
+    return request(`/api/notes/${id}/restore`, { method: "POST" });
+  },
+  // Deletes a note from the trash for good
+  purgeNote(id) {
+    return request(`/api/notes/${id}/permanent`, { method: "DELETE" });
   },
 };
