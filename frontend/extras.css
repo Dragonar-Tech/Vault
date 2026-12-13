@@ -168,3 +168,16 @@
   background: var(--hover);
   color: var(--text);
 }
+/* ---------- Guest notice ---------- */
+.guest-notice {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.guest-notice a {
+  color: var(--accent);
+}

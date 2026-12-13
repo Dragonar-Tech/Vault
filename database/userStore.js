@@ -1,7 +1,9 @@
-// Queries for people who sign in.
+const crypto = require("node:crypto");
 const { db } = require("./db");
 
-// Finds the user for this Google account, or creates one on first login.
+const GUEST_DAYS = 7;
+const GUEST_MS = GUEST_DAYS * 24 * 60 * 60 * 1000;
+
 async function findOrCreateGoogleUser({ googleId, email, name }) {
   const found = await db.execute({
     sql: "SELECT * FROM users WHERE google_id = ?",
@@ -10,7 +12,6 @@ async function findOrCreateGoogleUser({ googleId, email, name }) {
   const existing = found.rows[0];
 
   if (existing) {
-    // Keep the name and email up to date with Google
     await db.execute({
       sql: "UPDATE users SET email = ?, name = ? WHERE id = ?",
       args: [email, name, existing.id],
@@ -27,7 +28,6 @@ async function findOrCreateGoogleUser({ googleId, email, name }) {
   });
   const userId = Number(result.lastInsertRowid);
 
-  // Notes made before login existed go to the first person who signs in.
   if (isFirstUser) {
     await db.execute({
       sql: "UPDATE notes SET user_id = ? WHERE user_id IS NULL",
@@ -38,4 +38,30 @@ async function findOrCreateGoogleUser({ googleId, email, name }) {
   return { id: userId, google_id: googleId, email, name };
 }
 
-module.exports = { findOrCreateGoogleUser };
+async function deleteOldGuests() {
+  const cutoff = new Date(Date.now() - GUEST_MS).toISOString();
+  const oldGuests = "SELECT id FROM users WHERE google_id LIKE 'guest-%' AND created_at < ?";
+
+  await db.batch(
+    [
+      { sql: `DELETE FROM notes WHERE user_id IN (${oldGuests})`, args: [cutoff] },
+      { sql: `DELETE FROM sessions WHERE user_id IN (${oldGuests})`, args: [cutoff] },
+      { sql: "DELETE FROM users WHERE google_id LIKE 'guest-%' AND created_at < ?", args: [cutoff] },
+    ],
+    "write"
+  );
+}
+
+async function createGuest() {
+  await deleteOldGuests();
+
+  const googleId = `guest-${crypto.randomBytes(8).toString("hex")}`;
+  const result = await db.execute({
+    sql: "INSERT INTO users (google_id, email, name, created_at) VALUES (?, ?, ?, ?)",
+    args: [googleId, "", "Guest", new Date().toISOString()],
+  });
+
+  return { id: Number(result.lastInsertRowid), google_id: googleId, email: "", name: "Guest" };
+}
+
+module.exports = { findOrCreateGoogleUser, createGuest, GUEST_MS };

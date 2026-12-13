@@ -57,9 +57,8 @@ router.get("/google/callback", async (req, res) => {
   }
 });
 
-// Who is logged in? The frontend uses this to show the account.
 router.get("/me", requireLogin, (req, res) => {
-  res.json({ name: req.user.name, email: req.user.email });
+  res.json({ name: req.user.name, email: req.user.email, isGuest: req.user.isGuest });
 });
 
 router.post("/logout", async (req, res) => {
@@ -68,5 +67,21 @@ router.post("/logout", async (req, res) => {
   res.clearCookie(SESSION_COOKIE, cookieOptions);
   res.status(204).end();
 });
+
+
+// Guest mode: a temporary account with private notes, deleted after 7 days.
+router.post("/guest", async (req, res) => {
+  try {
+    const user = await userStore.createGuest();
+    const token = await sessionStore.create(user.id);
+
+    res.cookie(SESSION_COOKIE, token, { ...cookieOptions, maxAge: userStore.GUEST_MS });
+    res.redirect("/");
+  } catch (error) {
+    console.error(error.message);
+    res.redirect("/login?error=failed");
+  }
+});
+
 
 module.exports = router;

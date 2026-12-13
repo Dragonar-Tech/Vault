@@ -1,5 +1,6 @@
 // Controls what the user sees and reacts to clicks and typing.
 const elements = {
+  guestNotice: document.getElementById("guest-notice"),
   form: document.getElementById("note-form"),
   title: document.getElementById("title-input"),
   content: document.getElementById("content-input"),
@@ -447,11 +448,14 @@ function exportNote() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Shows the first letter of the account name; hover to see the full name and email
 async function showUser() {
   const user = await api.getMe();
-  elements.userBadge.textContent = (user.name || user.email).charAt(0).toUpperCase();
-  elements.userBadge.title = `${user.name} (${user.email})`;
+  const name = user.name || user.email;
+  elements.userBadge.textContent = name.charAt(0).toUpperCase();
+  elements.userBadge.title = user.isGuest
+    ? "Guest (notes are deleted after 7 days)"
+    : `${user.name} (${user.email})`;
+  elements.guestNotice.hidden = !user.isGuest;
 }
 
 async function logout() {

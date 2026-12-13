@@ -29,7 +29,18 @@
       <span>Continue with Google</span>
     </a>
 
-    <p class="fine-print">Vault only uses your name and email address.</p>
+    <!-- display: contents lets the button sit in the layout exactly like the link above -->
+    <form method="post" action="/auth/guest" style="display: contents">
+      <button class="google-button guest-button" type="submit">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21a8 8 0 0 1 16 0"/>
+        </svg>
+        <span>Continue as guest</span>
+      </button>
+    </form>
+
+    <p class="fine-print">Vault only uses your name and email address. Guest notes are deleted after 7 days.</p>
   </main>
 
   <script src="login.js"></script>

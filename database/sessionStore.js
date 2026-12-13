@@ -29,15 +29,23 @@ async function create(userId) {
 }
 
 // Returns the logged-in user for this token, or null.
+// Returns the logged-in user for this token, or null.
 async function findUser(token) {
   const result = await db.execute({
-    sql: `SELECT users.id, users.email, users.name
+    sql: `SELECT users.id, users.email, users.name, users.google_id
           FROM sessions JOIN users ON users.id = sessions.user_id
           WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
     args: [hash(token), new Date().toISOString()],
   });
   const row = result.rows[0];
-  return row ? { id: row.id, email: row.email, name: row.name } : null;
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    isGuest: String(row.google_id).startsWith("guest-"),
+  };
 }
 
 async function remove(token) {
