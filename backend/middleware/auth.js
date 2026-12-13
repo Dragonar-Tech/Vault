@@ -20,17 +20,17 @@ function readCookie(req, name) {
 }
 
 // Returns the logged-in user, or null.
-function getUser(req) {
+// Returns the logged-in user, or null.
+async function getUser(req) {
   const token = readCookie(req, SESSION_COOKIE);
-  return token ? sessionStore.findUser(token) : null;
+  return token ? await sessionStore.findUser(token) : null;
 }
 
 // Put this before any route that needs a logged-in user.
-function requireLogin(req, res, next) {
-  const user = getUser(req);
+async function requireLogin(req, res, next) {
+  const user = await getUser(req);
   if (!user) return res.status(401).json({ error: "Please log in" });
   req.user = user;
   next();
 }
-
 module.exports = { SESSION_COOKIE, cookieOptions, readCookie, getUser, requireLogin };

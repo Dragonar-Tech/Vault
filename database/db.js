@@ -1,17 +1,39 @@
-// Opens the SQLite database file and creates the tables if needed.
-const fs = require("node:fs");
-const path = require("node:path");
-const { DatabaseSync } = require("node:sqlite");
+// Connects to Turso and creates the tables if they are missing.
+const { createClient } = require("@libsql/client");
 
-const db = new DatabaseSync(path.join(__dirname, "vault.db"));
-const schema = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");
+const db = createClient({
+  url: process.env.TURSO_DATABASE_URL,
+  authToken: process.env.TURSO_AUTH_TOKEN,
+});
 
-db.exec(schema);
-
-// Notes saved before login existed have no owner column yet, so add it.
-const noteColumns = db.prepare("PRAGMA table_info(notes)").all();
-if (!noteColumns.some((column) => column.name === "user_id")) {
-  db.exec("ALTER TABLE notes ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE");
+async function initDb() {
+  await db.batch(
+    [
+      `CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        google_id TEXT NOT NULL UNIQUE,
+        email TEXT,
+        name TEXT,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL DEFAULT '',
+        category TEXT NOT NULL DEFAULT '',
+        pinned INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS sessions (
+        token_hash TEXT PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        expires_at TEXT NOT NULL
+      )`,
+    ],
+    "write"
+  );
 }
 
-module.exports = db;
+module.exports = { db, initDb };

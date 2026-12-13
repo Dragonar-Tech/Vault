@@ -11,39 +11,39 @@ function sendNotFound(res) {
 }
 
 // List notes: GET /api/notes?search=abc&category=Study
-router.get("/", (req, res) => {
+router.get("/", async (req, res) => {
   const search = String(req.query.search || "");
   const category = String(req.query.category || "");
-  res.json(noteStore.findAll(req.user.id, { search, category }));
+  res.json(await noteStore.findAll(req.user.id, { search, category }));
 });
 
 // List categories. This must stay above "/:id".
-router.get("/categories", (req, res) => {
-  res.json(noteStore.findCategories(req.user.id));
+router.get("/categories", async (req, res) => {
+  res.json(await noteStore.findCategories(req.user.id));
 });
 
 // Read one note
-router.get("/:id", (req, res) => {
-  const note = noteStore.findById(req.user.id, Number(req.params.id) || 0);
+router.get("/:id", async (req, res) => {
+  const note = await noteStore.findById(req.user.id, Number(req.params.id) || 0);
   if (!note) return sendNotFound(res);
   res.json(note);
 });
 
 // Create a note
-router.post("/", validateNote, (req, res) => {
-  res.status(201).json(noteStore.create(req.user.id, req.note));
+router.post("/", validateNote, async (req, res) => {
+  res.status(201).json(await noteStore.create(req.user.id, req.note));
 });
 
 // Update a note
-router.put("/:id", validateNote, (req, res) => {
-  const note = noteStore.update(req.user.id, Number(req.params.id) || 0, req.note);
+router.put("/:id", validateNote, async (req, res) => {
+  const note = await noteStore.update(req.user.id, Number(req.params.id) || 0, req.note);
   if (!note) return sendNotFound(res);
   res.json(note);
 });
 
 // Delete a note
-router.delete("/:id", (req, res) => {
-  const deleted = noteStore.remove(req.user.id, Number(req.params.id) || 0);
+router.delete("/:id", async (req, res) => {
+  const deleted = await noteStore.remove(req.user.id, Number(req.params.id) || 0);
   if (!deleted) return sendNotFound(res);
   res.status(204).end();
 });

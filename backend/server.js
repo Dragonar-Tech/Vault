@@ -2,15 +2,23 @@
 const path = require("node:path");
 const express = require("express");
 const config = require("./config");
+const { initDb } = require("../database/db");
 const authRouter = require("./routes/auth");
 const notesRouter = require("./routes/notes");
 const { getUser, requireLogin } = require("./middleware/auth");
-const { initDb } = require("./db");
 const app = express();
 const frontend = path.join(__dirname, "..", "frontend");
-
 app.use(express.json({ limit: "1mb" }));
 
+
+app.get("/", async (req, res) => {
+  if (!(await getUser(req))) return res.redirect("/login");
+  res.sendFile(path.join(frontend, "index.html"));
+});
+app.get("/login", async (req, res) => {
+  if (await getUser(req)) return res.redirect("/");
+  res.sendFile(path.join(frontend, "login.html"));
+});
 // The two pages: the app needs a login, the login page is for people who are logged out.
 app.get("/", (req, res) => {
   if (!getUser(req)) return res.redirect("/login");
@@ -37,15 +45,23 @@ app.use((error, req, res, next) => {
 });
 
 // Set up the database first, then start the server.
-initDb()
-  .then(() => {
-    app.listen(config.port, "127.0.0.1", (error) => {
-      if (error) throw error;
-      console.log(`Vault is running at ${config.baseUrl}`);
-      if (!config.googleClientId) console.log("Google login is not set up yet. See README.md.");
+// Locally: set up the database, then start the server.
+// On Vercel: just export the app, Vercel runs it for us.
+// Locally: set up the database, then start the server.
+// On Vercel: just export the app, Vercel runs it for us.
+if (require.main === module) {
+  initDb()
+    .then(() => {
+      app.listen(config.port, "127.0.0.1", (error) => {
+        if (error) throw error;
+        console.log(`Vault is running at ${config.baseUrl}`);
+        if (!config.googleClientId) console.log("Google login is not set up yet. See README.md.");
+      });
+    })
+    .catch((error) => {
+      console.error("Could not connect to the database:", error.message);
+      process.exit(1);
     });
-  })
-  .catch((error) => {
-    console.error("Could not connect to the database:", error.message);
-    process.exit(1);
-  });
+}
+
+module.exports = app;
